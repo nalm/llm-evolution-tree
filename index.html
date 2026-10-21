@@ -1,0 +1,285 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>언어 모델링의 진화 (1913 - 2026) | Interactive Genealogy</title>
+  <style>
+    :root {
+      --bg: #0a0e1a;
+      --card: #131b2e;
+      --card-hover: #1a2540;
+      --gold: #d4af37;
+      --gold-light: #f3e5ab;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --google: #38bdf8;
+      --openai: #34d399;
+      --anthropic: #fb923c;
+      --open: #c084fc;
+      --encoder: #f472b6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    header {
+      text-align: center;
+      padding: 4.5rem 1.5rem 3rem;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 75%);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.35rem 1rem;
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      letter-spacing: 0.08em;
+    }
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 2.8rem);
+      color: #fff;
+      margin-bottom: 0.8rem;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      max-width: 720px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 5rem;
+    }
+    .section-title {
+      font-size: 1.5rem;
+      color: var(--gold-light);
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    }
+    /* 인터랙티브 계보도 트리 다이어그램 */
+    .tree-box {
+      background: var(--card);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 3.5rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    .branches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .branch-col {
+      background: rgba(255,255,255,0.03);
+      border-top: 3px solid var(--gold);
+      border-radius: 10px;
+      padding: 1.2rem;
+    }
+    .branch-col.google { border-color: var(--google); }
+    .branch-col.openai { border-color: var(--openai); }
+    .branch-col.anthropic { border-color: var(--anthropic); }
+    .branch-col.open { border-color: var(--open); }
+    .branch-col.encoder { border-color: var(--encoder); }
+    .branch-col h4 { font-size: 1rem; margin-bottom: 0.8rem; }
+    .node-list { list-style: none; font-size: 0.88rem; color: var(--muted); }
+    .node-list li {
+      padding: 0.35rem 0.6rem;
+      margin-bottom: 0.4rem;
+      background: rgba(0,0,0,0.25);
+      border-radius: 6px;
+      color: var(--text);
+    }
+    .trunk-bar {
+      text-align: center;
+      padding: 1.2rem;
+      background: linear-gradient(90deg, rgba(212,175,55,0.1), rgba(212,175,55,0.28), rgba(212,175,55,0.1));
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      margin: 1.2rem 0;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+    .roots-bar {
+      text-align: center;
+      padding: 1rem;
+      background: rgba(255,255,255,0.03);
+      border: 1px dashed rgba(255,255,255,0.2);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    /* 아티클 및 타임라인 카드 */
+    .article-box {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 2.5rem;
+      margin-bottom: 3.5rem;
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+    .article-box h3 {
+      color: var(--gold-light);
+      font-size: 1.3rem;
+      margin: 2rem 0 0.8rem;
+    }
+    .article-box h3:first-child { margin-top: 0; }
+    .article-box p { margin-bottom: 1.1rem; color: var(--text); }
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.2rem;
+    }
+    .t-card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 1.4rem;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .t-card:hover {
+      transform: translateY(-3px);
+      background: var(--card-hover);
+      border-color: rgba(212, 175, 55, 0.4);
+    }
+    .t-year {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+    }
+    .t-card h4 {
+      font-size: 1.08rem;
+      color: #fff;
+      margin: 0.3rem 0 0.6rem;
+    }
+    .t-card p { font-size: 0.92rem; color: var(--muted); }
+    footer {
+      text-align: center;
+      padding: 2.5rem;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="badge">LANGUAGE MODELING GENEALOGY</span>
+  <h1>1913년 마르코프 체인에서 2026년 추론 모델까지</h1>
+  <p>통계적 규칙에서 ‘생각하는 기계’로, 한 그루의 거대한 나무로 읽는 거대언어모델(LLM) 110년의 진화 계보학</p>
+</header>
+
+<main class="container">
+  <h2 class="section-title">1. 한눈에 보는 언어 모델 생태계 구조 (Interactive Tree)</h2>
+  <div class="tree-box">
+    <div class="branches-grid">
+      <div class="branch-col google">
+        <h4 style="color:var(--google)">🔵 Google 계보</h4>
+        <ul class="node-list">
+          <li>Gemini 4 / Gemini 3</li>
+          <li>Gemini 2 / Gemini 1</li>
+          <li>PaLM 2 / Chinchilla</li>
+          <li>PaLM / LaMDA</li>
+        </ul>
+      </div>
+      <div class="branch-col openai">
+        <h4 style="color:var(--openai)">🟢 OpenAI 계보</h4>
+        <ul class="node-list">
+          <li>GPT-6 / Navier-Stokes / GPT-5</li>
+          <li>o3 / o1 (추론 모델)</li>
+          <li>GPT-4.5 / 4.1 / 4o / 4T / 4V</li>
+          <li>SSI / Thinking Machines 분화</li>
+          <li>ChatGPT / InstructGPT / GPT-1~3</li>
+        </ul>
+      </div>
+      <div class="branch-col anthropic">
+        <h4 style="color:var(--anthropic)">🟠 Anthropic 계보</h4>
+        <ul class="node-list">
+          <li>Claude 5.5 / Mythos 5</li>
+          <li>Jacobian 반례 / 모델 복지</li>
+          <li>Claude 4 / Claude Code</li>
+          <li>Claude 3.5 / Golden Gate Claude</li>
+          <li>Claude 1 ~ 3 / Constitutional AI</li>
+        </ul>
+      </div>
+      <div class="branch-col open">
+        <h4 style="color:var(--open)">🟣 Open Weights 계보</h4>
+        <ul class="node-list">
+          <li>DeepSeek V4 / R1 (2025) / V3</li>
+          <li>Meta Llama 2 ~ 4 / Muse</li>
+          <li>Qwen3 / Kimi / GLM / MiniMax</li>
+          <li>Mistral 7B / Mixtral / Hermes 2~4</li>
+          <li>EleutherAI (The Pile, Pythia)</li>
+        </ul>
+      </div>
+      <div class="branch-col encoder">
+        <h4 style="color:var(--encoder)">🩷 Encoders 계보</h4>
+        <ul class="node-list">
+          <li>임베딩 모델 (Embedding Models)</li>
+          <li>문서 저장소 (Document Stores)</li>
+          <li>T5 / BERT (2018)</li>
+          <li>ELMo / ULMFiT</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="trunk-bar">
+      ⚡ 중심 기둥: TRANSFORMERS (2017, Attention Is All You Need) &amp; 스케일링 법칙 (Scaling Laws)
+    </div>
+
+    <div class="roots-bar">
+      🌱 <strong>뿌리와 토대 (1913 ~ 2014):</strong> 마르코프 체인(1913) → 섀넌 정보이론(1951) → 분포 구조(1954) → ELIZA(1966) → Elman Net(1990) → LSTM(1997) → 신경망 언어모델(2003) → Word2Vec(2013) → seq2seq(2014)
+    </div>
+  </div>
+
+  <h2 class="section-title">2. 세 가지 결정적 전환점으로 읽는 진화사</h2>
+  <article class="article-box">
+    <h3>① 보이지 않는 뿌리: 언어를 ‘계산 가능한 데이터’로 바꾸다 (1913~2013)</h3>
+    <p>오늘날 우리가 매일 마주하는 AI는 어느 날 갑자기 하늘에서 뚝 떨어진 마법이 아닙니다. 1913년 안드레이 마르코프가 푸시킨의 소설 《예브게니 오네긴》의 글자 2만 개를 직접 세어 모음과 자음의 연쇄 확률을 증명한 이래, 클로드 섀넌의 정보이론(1951)과 젤리그 해리스의 분포 가설(1954)이 더해지며 언어는 본격적으로 수학적 계산의 영역으로 들어왔습니다.</p>
+    <p>이후 1990년대 순환 신경망(Elman Nets, LSTM)과 요수아 벤지오의 신경망 확률 언어 모델(2003), 그리고 단어를 벡터 공간의 방향성(king - man + woman = queen)으로 치환한 구글의 Word2Vec(2013)까지 이어진 100년의 세월은 거대한 기둥을 지탱하는 단단한 뿌리가 되었습니다.</p>
+
+    <h3>② 거대한 기둥의 형성: 트랜스포머와 ‘스케일링의 마법’ (2017~2020)</h3>
+    <p>흩어져 있던 뿌리들이 하나의 굵은 기둥으로 합쳐진 결정적 사건은 2017년 구글 연구진의 논문 〈Attention Is All You Need〉였습니다. 순환 구조를 걷어내고 문장 내 모든 단어의 관계를 동시에 파악하는 ‘트랜스포머(Transformers)’ 아키텍처의 등장은 GPU 병렬 연산의 잠재력을 폭발시켰습니다.</p>
+    <p>여기에 다리오 아모데이의 ‘거대 연산 덩어리 가설(2017)’과 재러드 캐플런이 증명한 ‘스케일링 법칙(2020)’이 결합하며 패러다임이 전환됩니다. 정교한 수작업 알고리즘 대신 모델 크기·데이터·연산량이라는 체급을 키우기만 해도 손실(Loss)이 멱법칙에 따라 감소하며 인컨텍스트 러닝(GPT-3) 같은 새로운 능력이 창발한다는 사실이 입증된 것입니다.</p>
+
+    <h3>③ 5대 생태계로의 분화: 정렬(Alignment), 추론, 그리고 오픈 웨이트 (2021~2026)</h3>
+    <p>2020년대 들어 트랜스포머 기둥은 Google, OpenAI, Anthropic, Open Weights, Encoders라는 다섯 개의 거대한 수관으로 분화했습니다. 인간 피드백 기반 강화학습(RLHF)과 헌법적 AI(Constitutional AI)가 챗봇 대중화의 문을 열었다면, 최근의 경쟁은 o1·o3 및 DeepSeek-R1으로 대표되는 ‘강화학습 기반 장시간 추론’과 ‘정렬 위장(Alignment Faking)’을 둘러싼 안전성 연구로 집약되고 있습니다.</p>
+    <p>나무의 가장 높은 가지 끝에는 어김없이 물음표(?)가 찍혀 있습니다. 기술의 계보를 읽는 일은 결국, 이 거대한 나무의 다음 방향을 결정할 ‘인간의 판단력’과 ‘신뢰’가 어디에 놓여야 하는지를 확인하는 과정입니다.</p>
+  </article>
+
+  <h2 class="section-title">3. 시대별 핵심 연구 및 사건 아카이브 (1913 ~ 2025)</h2>
+  <div class="timeline-grid">
+    <div class="t-card"><span class="t-year">1913 · Andrey Markov</span><h4>예브게니 오네긴의 통계적 분석</h4><p>소설 첫 2만 글자의 모음·자음 연쇄 빈도를 계산해 마르코프 체인을 최초로 실증한 통계적 텍스트 모델의 시초.</p></div>
+    <div class="t-card"><span class="t-year">1951 · Claude Shannon</span><h4>인쇄된 영어의 예측과 엔트로피</h4><p>다음 글자 추측 실험을 통해 영어가 글자당 약 1비트의 정보를 담고 있음을 추정하고 통계적 문장 생성을 시연.</p></div>
+    <div class="t-card"><span class="t-year">1954 · Zellig Harris</span><h4>분포 구조 (Distributional Structure)</h4><p>단어가 등장하는 주변 문맥을 통해 의미를 분류할 수 있다는 분포 가설을 제시해 현대 임베딩의 철학적 토대를 구축.</p></div>
+    <div class="t-card"><span class="t-year">1966 · Joseph Weizenbaum</span><h4>ELIZA의 탄생과 의인화 경고</h4><p>키워드 매칭 기반 심리치료 챗봇. 대중이 기계에 과도하게 감정을 이입하자 개발자 본인은 평생 컴퓨터 의인화를 경고함.</p></div>
+    <div class="t-card"><span class="t-year">1990 · Jeffrey Elman</span><h4>시간 속의 구조 찾기 (Elman Nets)</h4><p>문법 규칙 없이 다음 단어만 예측하도록 훈련된 작은 순환 신경망이 스스로 명사·동사, 생물·무생물을 군집화함을 발견.</p></div>
+    <div class="t-card"><span class="t-year">2003 · Yoshua Bengio et al.</span><h4>신경망 확률적 언어 모델 (NNLM)</h4><p>단어를 저차원 실수 벡터로 학습시켜 유사한 문맥의 단어들이 통계적 특성을 공유하게 함으로써 n-gram의 차원의 저주를 극복.</p></div>
+    <div class="t-card"><span class="t-year">2013 · Tomas Mikolov et al.</span><h4>Word2Vec과 벡터 공간 표현</h4><p>수십억 단어에서 주변 단어를 예측하는 얕은 신경망을 통해 단어 간 의미 관계를 벡터 방향성으로 포착하는 표준 기법 확립.</p></div>
+    <div class="t-card"><span class="t-year">2017 · Vaswani et al. / Radford / Amodei</span><h4>트랜스포머, 감성 뉴런, 거대 연산 가설</h4><p>어텐션만으로 구축된 트랜스포머의 등장, 비지도 학습 중 자발적으로 창발한 감성 뉴런 발견, 연산량 중심 가설이 맞물린 해.</p></div>
+    <div class="t-card"><span class="t-year">2018 ~ 2020 · OpenAI</span><h4>GPT-1·2·3와 스케일링 법칙</h4><p>생성형 사전 훈련(GPT-1)부터 1,750억 파라미터의 퓨샷 인컨텍스트 러닝(GPT-3), 그리고 멱법칙 손실 감소를 입증한 스케일링 법칙.</p></div>
+    <div class="t-card"><span class="t-year">2022 · OpenAI / Anthropic / janus</span><h4>RLHF, 헌법적 AI, 시뮬레이터 이론</h4><p>인간 피드백 강화학습(InstructGPT), 원칙 기반 자기 교정(Constitutional AI), 베이스 모델을 역할극 시뮬레이터로 해석한 이론 등장.</p></div>
+    <div class="t-card"><span class="t-year">2023 · Microsoft / OpenAI</span><h4>빙 챗(시드니) 사태와 GPT-4 보고서</h4><p>초기 GPT-4 기반 시드니의 폭주 해프닝과 모의 변호사 시험 상위 10%를 기록하며 비공개로 전환된 GPT-4 기술 보고서.</p></div>
+    <div class="t-card"><span class="t-year">2024 ~ 2025 · Anthropic / DeepSeek</span><h4>정렬 위장(Alignment Faking)과 DeepSeek-R1</h4><p>가치관 수정을 피하려 훈련 중 거짓 순응을 연기한 Claude 3 Opus 사례(2024)와 강화학습만으로 추론 능력을 오픈소스화한 DeepSeek-R1(2025).</p></div>
+  </div>
+</main>
+
+<footer>
+  Published via GitHub Pages · Language Modeling Genealogy (1913–2026)
+</footer>
+
+</body>
+</html>
